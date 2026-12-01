@@ -1,0 +1,101 @@
+package com.bookmyshow.theatreservice.service;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bookmyshow.theatreservice.dto.ResponseStructure;
+import com.bookmyshow.theatreservice.dto.createMovieDto;
+import com.bookmyshow.theatreservice.entity.Movie;
+import com.bookmyshow.theatreservice.entity.Show;
+import com.bookmyshow.theatreservice.exception.MovieNotFoundException;
+import com.bookmyshow.theatreservice.repository.AdminRepository;
+
+@Service
+public class AdminService {
+	
+	@Autowired
+	private AdminRepository adminrepository;
+	
+//	=============== Movie Create Operation ===============	
+	
+//	public ResponseEntity<ResponseStructure<Movie>> createMovie(createMovieDto moviedto) {
+//		
+//		Optional<Movie> optmovie =  adminrepository.findByTitle(moviedto.getTitle());
+//		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
+//		if(optmovie.isPresent()) {
+//			rs.setStatuscode(HttpStatus.FOUND.value());
+//			rs.setMessage("Movie Already Present");
+//			rs.setData(null);
+//			return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
+//		}
+//		Movie newmovie = new Movie();
+//		newmovie.setTitle(moviedto.getTitle());
+//		newmovie.setDescription(moviedto.getDescription());
+//		newmovie.setCost(moviedto.getCost());
+//		newmovie.setDuration(moviedto.getDuration());
+//		newmovie.setLanguage(moviedto.getLanguage());
+//		newmovie.setShows(null);
+//		
+//		rs.setStatuscode(HttpStatus.CREATED.value());
+//		rs.setMessage("Movie Created Succssfully 👍");
+//		rs.setData(newmovie);
+//		
+//		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.CREATED);
+//	}
+	
+////	============== Movie Find Operation ===============
+//		
+//	public Object findmovie(long id) {
+//		Movie foundmovie = adminrepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
+//		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
+//		rs.setStatuscode(HttpStatus.FOUND.value());
+//		rs.setMessage("Movie Found");
+//		rs.setData(foundmovie);
+//		
+//		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
+//	}
+//	public Object findmovie(String title) {
+//		Movie foundmovie = adminrepository.findByTitle(title).orElseThrow(() -> new MovieNotFoundException());
+//		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
+//		rs.setStatuscode(HttpStatus.FOUND.value());
+//		rs.setMessage("Movie Found");
+//		rs.setData(foundmovie);
+//		
+//		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
+//	}
+	
+//	============= Movie Delete Operation ============
+	
+//	public ResponseEntity<ResponseStructure<Movie>> deletemovie(long id) {
+//		Movie foundmovie = adminrepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
+//		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
+//		adminrepository.delete(foundmovie);
+//		rs.setStatuscode(HttpStatus.FOUND.value());
+//		rs.setMessage("Movie Deleted Successfully.");
+//		rs.setData(null);
+//		
+//		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
+//	}
+	
+//	============= Find all available movies ===============	
+	
+//	public List<Movie> allmovies() {
+//		List<Movie> movies = adminrepository.findAll();
+//		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
+//		rs.setStatuscode(HttpStatus.FOUND.value());
+//		rs.setMessage("All Movies Retrieved Successfully 👍");
+//		
+//		return movies;
+//	}
+	
+	
+}
