@@ -3,20 +3,43 @@ package com.bookmyshow.theatreservice.dto;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-//import com.bookmyshow.theatreservice.entity.Movie;
-
-//import jakarta.persistence.*;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class CreateShowDto {
-
+	
+	@NotNull(message = "Movie ID is required")
+	@Positive(message = "Movie ID must be positive")
     private long movieid;
+	
+	@NotBlank(message = "Movie title is required")
     private String title;
+	
+	@NotBlank(message = "Movie description is required")
     private String description;
+	
+    @NotNull(message = "Show date is required")
+	@FutureOrPresent(message = "Show date cannot be in the past")
     private LocalDate date;
+    
+    @NotNull(message = "Show time is required")
     private LocalTime time;
+    
+    @NotNull(message = "Movie duration is required")
+    @Positive(message = "Duration must be greater than zero")
     private double duration;
+    
+    @NotBlank(message = "Movie language is required")
     private String languages;
+    
+    @NotNull(message = "Screen number is required")
+    @Positive(message = "Screen number must be positive")
     private int screennumber;
+    
+    @NotNull(message = "Seat capacity is required")
+    @Positive(message = "Seat capacity must be greater than zero")
     private int capacityseats;
 
     // No-argument constructor

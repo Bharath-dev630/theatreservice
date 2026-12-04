@@ -7,6 +7,8 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+
+import com.bookmyshow.theatreservice.entity.Movie;
 import com.bookmyshow.theatreservice.entity.Show;
 
 
@@ -19,14 +21,11 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
 
 	public Optional<Show> findById(int showId);
 
-	boolean existsByDateAndTimeAndScreennumberAndIdNot(
-		    LocalDate date,
-		    LocalTime time,
-		    int screennumber,
-		    long id
-		);
+	boolean existsByDateAndTimeAndScreennumberAndIdNot(LocalDate date,LocalTime time,int screennumber,long id);
 
 	public List<Show> findByDate(String date);
+
+	public List<Movie> findUpcomingMovies(LocalDate now);
 	
 
 }

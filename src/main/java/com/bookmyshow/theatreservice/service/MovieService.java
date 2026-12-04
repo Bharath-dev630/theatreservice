@@ -1,5 +1,6 @@
 package com.bookmyshow.theatreservice.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,7 @@ import com.bookmyshow.theatreservice.dto.createMovieDto;
 import com.bookmyshow.theatreservice.entity.Movie;
 import com.bookmyshow.theatreservice.exception.MovieNotFoundException;
 import com.bookmyshow.theatreservice.repository.MovieRepository;
+import com.bookmyshow.theatreservice.repository.ShowRepository;
 
 @Service
 public class MovieService {
@@ -20,7 +22,10 @@ public class MovieService {
 	@Autowired
 	private MovieRepository movierepository;
 	
-//	=============== Movie Create Operation ===============	
+	@Autowired
+	private ShowRepository showrepository;
+	
+//	=============== Create Movie  ===============	
 	
 	public ResponseEntity<ResponseStructure<Movie>> createMovie(createMovieDto moviedto) {
 		
@@ -48,7 +53,7 @@ public class MovieService {
 		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.CREATED);
 	}
 	
-//	============== Movie Find Operation ===============
+//	============== Fetch movie with Id ===============
 	
 	public Object findmoviewithid(long id) {
 		Movie foundmovie = movierepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
@@ -69,7 +74,7 @@ public class MovieService {
 		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
 	}
 	
-//	============= Movie Delete Operation ============
+//	============= Delete Movie with Id ============
 	
 	public ResponseEntity<ResponseStructure<Movie>> deletemovie(long id) {
 		Movie foundmovie = movierepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
@@ -92,7 +97,7 @@ public class MovieService {
 		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
 	}
 	
-//	=============== Find all available movies ===============	
+//	=============== Fetch all available movies ===============	
 	
 	public List<Movie> allmovies() {
 		List<Movie> movies = movierepository.findAll();
@@ -103,10 +108,14 @@ public class MovieService {
 		return movies;
 	}
 	
-////---------------		
+//	================ Fetch movie by Id ==================
 	
 		public Movie findmovieByTitle(String title) {
 			Movie movie = movierepository.findByTitleEqualsIgnoreCase(title).orElseThrow(() -> new MovieNotFoundException());		
 			return movie;
+		}
+
+		public List<Movie> upcomingMovies() {
+		    return showrepository.findUpcomingMovies(LocalDate.now());
 		}
 }

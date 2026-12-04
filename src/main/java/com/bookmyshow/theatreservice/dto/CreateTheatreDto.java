@@ -2,23 +2,37 @@ package com.bookmyshow.theatreservice.dto;
 
 import com.bookmyshow.theatreservice.entity.Address;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.OneToOne;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class CreateTheatreDto {
 	
+	@NotBlank(message = "Theatre name is required")
 	private String name;
-
+	
+	@NotBlank(message = "Theatre description is required")
     private String description;
-
+	
+	@NotBlank(message = "City is required")
     private String city;
     
+	@Min(value = 6000000000L, message = "Phone number must start with 6, 7, 8, or 9")
+    @Max(value = 9999999999L, message = "Phone number must contain exactly 10 digits")
     private long contactnumber;
-
+	
+	@Email(message = "Enter a valid email address")
     private String email;
-
+	
+	@NotNull(message = "Total screens is required")
+	@Positive(message = "Total screens must be greater than zero")
     private int totalscreens;
    
+	@NotNull(message = "Address is required")
     @OneToOne
     private Address address;
 

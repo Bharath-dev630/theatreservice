@@ -1,7 +1,14 @@
 package com.bookmyshow.theatreservice.exception;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.bookmyshow.theatreservice.dto.ResponseStructure;
@@ -79,4 +86,22 @@ public class GlobalExceptionHandler {
 
 	        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 	    }
+	 
+	// --------------- Handling User Validation Exception -----------------------
+		
+		@ExceptionHandler(MethodArgumentNotValidException.class)
+		public ResponseStructure<Map<String, String>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+			ResponseStructure<Map<String, String>> rs = new ResponseStructure<Map<String,String>>();
+			rs.setStatuscode(HttpStatus.BAD_REQUEST.value());
+			rs.setMessage("Data Validation Failed, Error count: "+ex.getErrorCount());
+			Map<String, String> map = new HashMap<String, String>();
+			List<ObjectError> objectErrors = ex.getAllErrors();    // ObjectError is an object it contains all the errors.
+			for (ObjectError objectError : objectErrors) {
+				FieldError fielderror = (FieldError)objectError;   // FieldError is an object it contains all the fields.
+				map.put(fielderror.getField(), objectError.getDefaultMessage());
+			}
+			rs.setData(map);
+
+			return rs;
+		}	 
 }

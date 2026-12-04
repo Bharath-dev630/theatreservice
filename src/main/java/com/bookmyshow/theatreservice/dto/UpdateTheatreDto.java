@@ -3,27 +3,44 @@ package com.bookmyshow.theatreservice.dto;
 import java.util.List;
 
 import com.bookmyshow.theatreservice.entity.Show;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class UpdateTheatreDto {
 	
 	private long id;
 	
+	@NotBlank(message = "Theatre name is required")
 	private String name;
-
+	
+	@NotBlank(message = "Theatre description is required")
     private String description;
-
+	
+	@NotBlank(message = "City is required")
     private String city;
     
+	@Min(value = 6000000000L, message = "Customer number must start with 6, 7, 8, or 9")
+	@Max(value = 9999999999L, message = "Customer number must contain exactly 10 digits")
     private long contactnumber;
-
+	
+	@Email(message = "Enter a valid email address")
     private String email;
-
+	
+	@NotNull(message = "Total screens is required")
+	@Positive(message = "Total screens must be greater than zero")
     private int totalscreens;
-
+	
+	@NotBlank(message = "Theatre status is required")
     private String status;
    
+	@NotBlank(message = "Address is required")
     private String address;
     
+	@NotNull(message = "Show details are required")
     private List<Show> shows;
 
 	public long getId() {
@@ -104,7 +121,5 @@ public class UpdateTheatreDto {
 
 	public void setShows(List<Show> shows) {
 		this.shows = shows;
-	}
-    
-    
+	} 
 }

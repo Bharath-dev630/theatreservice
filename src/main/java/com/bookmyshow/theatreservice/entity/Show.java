@@ -170,7 +170,4 @@ public class Show {
 	public void setSeats(List<Seats> seats) {
 		this.seats = seats;
 	}
-	
-	
-    
 }

@@ -3,18 +3,9 @@ package com.bookmyshow.theatreservice.dto;
 
 public class PaymentConfirmDto {
 
-//    private String bookingId;
     private String customerId;
     private long customerNumber;
     private double amount;
-
-//    public String getBookingId() {
-//        return bookingId;
-//    }
-//
-//    public void setBookingId(String bookingId) {
-//        this.bookingId = bookingId;
-//    }
 
     public String getCustomerId() {
         return customerId;

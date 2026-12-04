@@ -1,15 +1,25 @@
 package com.bookmyshow.theatreservice.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public class createMovieDto {
-	
+		
+		@NotBlank(message = "Movie title is required")
 	 	private String title;
-
+		
+		@NotBlank(message = "Movie description is required")
 	    private String description;
-
+		
+		@NotBlank(message = "Movie cost is required")
 	    private String cost;
-
+		
+		@NotNull(message = "Movie duration is required")
+		@Positive(message = "Movie duration must be greater than zero")
 	    private double duration;
-
+		
+		@NotBlank(message = "Movie language is required")
 	    private String language;
 
 		public createMovieDto() {

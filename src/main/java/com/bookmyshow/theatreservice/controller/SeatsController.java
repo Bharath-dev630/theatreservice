@@ -18,6 +18,8 @@ import com.bookmyshow.theatreservice.dto.SeatLockResponse;
 import com.bookmyshow.theatreservice.entity.Seats;
 import com.bookmyshow.theatreservice.service.SeatsService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/theatre/seats")
 public class SeatsController {
@@ -34,13 +36,13 @@ public class SeatsController {
     
     // Freeze multiple seats
     @PostMapping("/lock")
-    public ResponseEntity<SeatLockResponse> lockSeats(@RequestBody SeatBookingRequestDto request) {
+    public ResponseEntity<SeatLockResponse> lockSeats(@Valid @RequestBody SeatBookingRequestDto request) {
 
         return ResponseEntity.ok(seatsService.lockSeats(request));
     }
 
     @PostMapping("payment/confirm")
-    public ResponseEntity<BookingConfirmationResponseDto> confirmBooking(@RequestBody PaymentConfirmDto request) {
+    public ResponseEntity<BookingConfirmationResponseDto> confirmBooking(@Valid @RequestBody PaymentConfirmDto request) {
 
         return ResponseEntity.ok(seatsService.confirmBooking(request));
     }

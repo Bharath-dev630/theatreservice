@@ -8,10 +8,8 @@ import java.util.Random;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.web.client.RestTemplate;
 import com.bookmyshow.theatreservice.dto.BookingConfirmationResponseDto;
 import com.bookmyshow.theatreservice.dto.PaymentConfirmDto;
 import com.bookmyshow.theatreservice.dto.RedisBookingDetails;
@@ -35,17 +33,14 @@ public class SeatsService {
     @Autowired
     private RedisService redisService;
     
-    @Autowired
-    private RestTemplate restTemplate;
-    
-//	============	==============
+//	============== Find all Available seats of particular show ==============
     
     public List<Seats> getSeatsByShow(long showId) {
     	
         return seatsRepository.findByShowId(showId);
     }
     
- //	================	===================
+ //	================ When customer selected seat it will be locked for few minutes ===================
     
  // 1. Lock seats temporarily in Redis
     public SeatLockResponse lockSeats(SeatBookingRequestDto request) {
@@ -135,11 +130,8 @@ public class SeatsService {
 
         seatsRepository.saveAll(seats);
     }
-    
-
-
-
-//==================	After payment is Done	====================   
+ 
+//================== After payment is Done	====================   
 
 		// 2. Confirm booking after successful payment
     @Transactional
@@ -238,13 +230,8 @@ public class SeatsService {
 
         return response;
     }
-    
-//    public boolean processPayment() {
-//    	String url = "http://localhost:8082/pay/confirm";
-//    	 return restTemplate.getForObject(url, Boolean.class);
-//    }
  
-//===================	Release seats ======================
+//=================== Release seats all seats if payment failed ======================
 
 // 3. Release seats if payment fails
 		public void releaseSeats(SeatBookingRequestDto request) {
@@ -252,25 +239,16 @@ public class SeatsService {
 		redisService.releaseAllSeats(request.getShowId(),request.getSeatNumbers(),request.getCustomerId());
 		
 		}
+
+		public String bookingStatus(long showId, String seatNumber) {
+
+		    Seats seat = seatsRepository.findByShowIdAndSeatno(showId, seatNumber);
+
+		    if (seat == null) {
+		        return "SEAT NOT FOUND";
+		    }
+
+		    return seat.getStatus();
+		}
 		
 	}
-
-
-
-//================ Payment Service needs to validate the booking before charging the customer =================
-
-//public boolean validateBooking(String bookingId) {
-//
-//  List<Seats> seats = seatsRepository.findByBookingIdOrderByIdAsc(bookingId);
-//
-//  if (seats.isEmpty()) {
-//      return false;
-//  }
-//
-//  LocalDateTime now = LocalDateTime.now();
-//
-//  return seats.stream().allMatch(seat ->"LOCKED".equals(seat.getStatus())
-//          && seat.getLockedUntil() != null
-//          && seat.getLockedUntil().isAfter(now)
-//  );
-//}

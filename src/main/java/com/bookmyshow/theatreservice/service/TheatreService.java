@@ -26,9 +26,6 @@ import com.bookmyshow.theatreservice.repository.MovieRepository;
 import com.bookmyshow.theatreservice.repository.ShowRepository;
 import com.bookmyshow.theatreservice.repository.TheatreRepository;
 
-import jakarta.transaction.Transactional;
-
-
 @Service
 public class TheatreService {
 	@Autowired
@@ -92,7 +89,8 @@ public class TheatreService {
 			return new ResponseEntity<ResponseStructure<Theatre>>(rs,HttpStatus.FOUND);
 		}
 		
-// ---------------		
+// 		================== Find List of Theatres =======================
+		
 		public List<Theatre> findtheatres(String movie, String language) {
 
 		    List<Show> shows = showrepository.findByTitleIgnoreCaseAndLanguagesIgnoreCase(movie, language);
@@ -125,7 +123,7 @@ public class TheatreService {
 		    return theatres;
 		}
 		
-//	============== Find All Available Seats ==================
+//		============== Find All Available Seats ==================
 		
 		public ResponseStructure<List<Seats>>  allAvailableSeats(long id) {
 			
@@ -139,6 +137,8 @@ public class TheatreService {
 			return rs;
 		}
 
+// 		-------------------- Update Movie ---------------------
+		
 		public ResponseEntity<ResponseStructure<Movie>> updateMovie(UpdateMovieDto movie) {
 			
 			Movie updateMovie = movierepository.findByTitle(movie.getTitle()).orElseThrow(() -> new MovieNotFoundException());
@@ -157,7 +157,9 @@ public class TheatreService {
 			
 			return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.ACCEPTED);
 		}
-
+		
+//		--------------------- Update Theatre ------------------------
+		
 		public ResponseEntity<ResponseStructure<Theatre>> updateTheatre(UpdateTheatreDto theatredto) {
 			Theatre newtheatre = theatrerepository.findById(theatredto.getId()).orElseThrow();
 			newtheatre.setName(theatredto.getName());
@@ -173,6 +175,7 @@ public class TheatreService {
 			return new ResponseEntity<ResponseStructure<Theatre>>(rs,HttpStatus.ACCEPTED);
 		}
 		
+//		----------------------- Delete Show -------------------------
 		
 		public ResponseEntity<ResponseStructure<Show>> deleteshow(long theatreId, long showId) {
 
@@ -200,6 +203,8 @@ public class TheatreService {
 		    return new ResponseEntity<>(rs, HttpStatus.OK);
 		}
 
+//		--------------- Find Shows ----------------
+		
 		// Find All shows by date
 		public List<Show> findShows(String date) {
 			List<Show> shows =  showrepository.findByDate(date);
@@ -210,6 +215,8 @@ public class TheatreService {
 			return result;
 		}
 
+//		----------------- Get Booked Seats -----------------
+		
 		// Find all Booked seats
 		public ResponseStructure<List<Seats>> getBookedSeats(long showId) {
 			Show show = showrepository.findById(showId).orElseThrow(() -> new ShowNotFoundException());
@@ -227,6 +234,8 @@ public class TheatreService {
 			return bookedSeats;
 		}
 
+//		------------------- Get Seats with Status --------------------
+		
 		// Find Seats With Status
 		public ResponseStructure<List<Seats>> getSeatsWithStatus(long showId) {
 			Show show = showrepository.findById(showId).orElseThrow(() -> new ShowNotFoundException());
@@ -238,73 +247,4 @@ public class TheatreService {
 			rs.setData(seatsStatus);
 			return rs;
 		}
-		
-		
-		
-		
-		
-//	=============== Booking Seat ====================
-		
-//		@Transactional
-//	    public SeatLockResponse lockSeats(SeatBookingDto request) {
-//
-//	        int showId = request.getShowId();
-//
-//	        List<String> seatNumbers =request.getSeatNumbers().stream().distinct().toList();
-//
-//	        if (seatNumbers.isEmpty()) {
-//	            throw new RuntimeException("Please select at least one seat");
-//	        }
-//
-//	        // Find and lock all selected seat records
-//	        List<Seats> seats = seatrepository.findSeatsForUpdate(showId, seatNumbers);
-//
-//	        if (seats.size() != seatNumbers.size()) {
-//	            throw new RuntimeException(
-//	                    "Some selected seats are not available");
-//	        }
-//
-//	        LocalDateTime now = LocalDateTime.now();
-//
-//	        // Check all seats before updating any
-//	        for (Seats seat : seats) {
-//
-//	            if ("BOOKED".equalsIgnoreCase(seat.getStatus())) {
-//
-//	                throw new RuntimeException(seat.getSeatno() + " is already booked");
-//	            }
-//
-//	            if ("LOCKED".equalsIgnoreCase(seat.getStatus())&& seat.getLockedUntil() != null
-//	                    && seat.getLockedUntil().isAfter(now)) {
-//
-//	                throw new RuntimeException(seat.getSeatno() + " is temporarily locked");
-//	            }
-//
-//	            if ("LOCKED".equalsIgnoreCase(seat.getStatus())&& seat.getLockedUntil() == null) {
-//
-//	                throw new RuntimeException(seat.getSeatno() + " is unavailable");
-//	            }
-//	        }
-//
-//	        // Generate unique booking ID
-//	        String bookingId = UUID.randomUUID().toString();
-//
-//	        // Freeze for 5 minutes
-//	        LocalDateTime expiry = now.plusMinutes(5);
-//
-//	        for (Seats seat : seats) {
-//
-//	            seat.setStatus("LOCKED");
-//	            seat.setBookingId(bookingId);
-//	            seat.setLockedUntil(expiry);
-//	        }
-//
-//	        seatrepository.saveAll(seats);
-//
-//	        return new SeatLockResponse(bookingId,"Seats locked successfully",expiry);
-//		}
 }
-
-
-
-//	=============== Theatre Update Operation  ===============

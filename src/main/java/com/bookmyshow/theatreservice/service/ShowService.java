@@ -36,9 +36,6 @@ public class ShowService {
 	@Autowired
 	private ShowRepository showrepository;
 	
-//	@Autowired
-//	private SeatsRepository seatsrepository;
-	
 //	================ Create Show ==================
 	
 	public Object createshow(CreateShowDto show,long theatreid) {
@@ -134,14 +131,16 @@ public class ShowService {
 	}
 	
 	
-//-----------------		
+//	================= Find All Playing Shows ==================
+	
 	public List<Show> findAllPlayingShows(long theatreid) {
 		Theatre foundtheatre = theatrerepository.findById(theatreid).orElseThrow(() -> new TheatreNotFoundException());
 		List<Show> shows = foundtheatre.getShows();
 		
 		return shows;
 	}
-//-----------------		
+//	================ Find Show with Show Id ===================		
+	
 	public ResponseEntity<ResponseStructure<Show>> findShow(long id) {
 		Show show = showrepository.findById(id).orElseThrow(() -> new ShowNotFoundException());
 		ResponseStructure<Show> rs = new ResponseStructure<Show>();
@@ -151,12 +150,11 @@ public class ShowService {
 		
 		return new ResponseEntity<ResponseStructure<Show>>(rs,HttpStatus.FOUND);
 	}
-//--------------------		
-	public ResponseEntity<ResponseStructure<Show>> updateShow(
-	        UpdateShowDto updateshowdto) {
+//	================= Update Show ================
+	
+	public ResponseEntity<ResponseStructure<Show>> updateShow(UpdateShowDto updateshowdto) {
 
-	    Show show = showrepository.findById(updateshowdto.getId())
-	            .orElseThrow(() -> new ShowNotFoundException());
+	    Show show = showrepository.findById(updateshowdto.getId()).orElseThrow(() -> new ShowNotFoundException());
 
 	    boolean exist = showrepository.existsByDateAndTimeAndScreennumberAndIdNot(updateshowdto.getDate(),updateshowdto.getTime(),updateshowdto.getScreennumber(),updateshowdto.getId());
 
