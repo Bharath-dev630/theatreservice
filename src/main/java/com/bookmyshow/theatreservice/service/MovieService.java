@@ -1,6 +1,5 @@
 package com.bookmyshow.theatreservice.service;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,16 +13,12 @@ import com.bookmyshow.theatreservice.dto.createMovieDto;
 import com.bookmyshow.theatreservice.entity.Movie;
 import com.bookmyshow.theatreservice.exception.MovieNotFoundException;
 import com.bookmyshow.theatreservice.repository.MovieRepository;
-import com.bookmyshow.theatreservice.repository.ShowRepository;
 
 @Service
 public class MovieService {
 	
 	@Autowired
 	private MovieRepository movierepository;
-	
-	@Autowired
-	private ShowRepository showrepository;
 	
 //	=============== Create Movie  ===============	
 	
@@ -110,12 +105,12 @@ public class MovieService {
 	
 //	================ Fetch movie by Id ==================
 	
-		public Movie findmovieByTitle(String title) {
-			Movie movie = movierepository.findByTitleEqualsIgnoreCase(title).orElseThrow(() -> new MovieNotFoundException());		
-			return movie;
-		}
-
-		public List<Movie> upcomingMovies() {
-		    return showrepository.findUpcomingMovies(LocalDate.now());
-		}
+//		public Movie findmovieByTitle(String title) {
+//			Movie movie = movierepository.findByTitleEqualsIgnoreCase(title).orElseThrow(() -> new MovieNotFoundException());		
+//			return movie;
+//		}
+//
+//		public List<Movie> upcomingMovies() {
+//		    return showrepository.findUpcomingMovies(LocalDate.now());
+//		}
 }

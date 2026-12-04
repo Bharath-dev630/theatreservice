@@ -5,7 +5,6 @@ import java.util.List;
 
 public class SeatLockResponse {
 
-//    private String bookingId;
     private long showId;
     private List<String> seatNumbers;
     private double ticketPrice;

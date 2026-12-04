@@ -106,11 +106,11 @@ public class TheatreController {
 		return theatreservice.getSeatsWithStatus(showId);
 	}
 	
-	@GetMapping("/theatre/upcomingMovies")
-	public List<Movie> upcomingMovies() {
-		
-		return movieservice.upcomingMovies();
-	}
+//	@GetMapping("/theatre/upcomingMovies")
+//	public List<Movie> upcomingMovies() {
+//		
+//		return movieservice.upcomingMovies();
+//	}
 	
 	@GetMapping("/theatre/bookingStatus")
 	public Object bookingStatus(@RequestParam long showId,@RequestParam String seatNumber) {

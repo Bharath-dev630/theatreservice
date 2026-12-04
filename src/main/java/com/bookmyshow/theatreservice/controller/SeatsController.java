@@ -46,7 +46,4 @@ public class SeatsController {
 
         return ResponseEntity.ok(seatsService.confirmBooking(request));
     }
-    
-    
-
 }

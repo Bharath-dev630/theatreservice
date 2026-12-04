@@ -25,7 +25,7 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
 
 	public List<Show> findByDate(String date);
 
-	public List<Movie> findUpcomingMovies(LocalDate now);
+//	public List<Movie> findUpcomingMovies(LocalDate date);
 	
 
 }
