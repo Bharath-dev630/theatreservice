@@ -60,7 +60,7 @@ public class TheatreController {
 		return theatreservice.findtheatres(movie,language);
 	}	
 	
-	@GetMapping("Customer/seats")
+	@GetMapping("/Customer/seats")
 	public void findSeats(@RequestParam long showid) {
 		
 	}
