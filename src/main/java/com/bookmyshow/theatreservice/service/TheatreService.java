@@ -26,6 +26,8 @@ import com.bookmyshow.theatreservice.repository.MovieRepository;
 import com.bookmyshow.theatreservice.repository.ShowRepository;
 import com.bookmyshow.theatreservice.repository.TheatreRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class TheatreService {
 	@Autowired
@@ -66,28 +68,35 @@ public class TheatreService {
 
 //		==============  Theatre Find Operation  ================
 	
-		public Object findTheatre(long id) {
-			Theatre theatre = theatrerepository.findById(id).orElseThrow(() -> new TheatreNotFoundWithIdException());
-			ResponseStructure<Theatre> rs = new ResponseStructure<Theatre>();
-			rs.setStatuscode(HttpStatus.FOUND.value());
-			rs.setMessage("Theatre Found");
-			rs.setData(theatre);
-			
-			return new ResponseEntity<ResponseStructure<Theatre>>(rs,HttpStatus.FOUND);
-		}
+	public ResponseEntity<ResponseStructure<Theatre>> findTheatre(long id) {
+
+	    Theatre theatre = theatrerepository.findById(id).orElseThrow(() -> new TheatreNotFoundWithIdException());
+
+	    ResponseStructure<Theatre> rs = new ResponseStructure<>();
+
+	    rs.setStatuscode(HttpStatus.OK.value());
+	    rs.setMessage("Theatre Found Successfully");
+	    rs.setData(theatre);
+
+	    return new ResponseEntity<>(rs, HttpStatus.OK);
+	}
 		
 //		============== Theatre Delete Operation ===============
 		
-		public ResponseEntity<ResponseStructure<Theatre>> deleteTheatre(long id) {
-			Theatre theatre = theatrerepository.findById(id).orElseThrow(() -> new TheatreNotFoundException());
-			ResponseStructure<Theatre> rs = new ResponseStructure<Theatre>();
-			theatrerepository.delete(theatre);
-			rs.setStatuscode(HttpStatus.FOUND.value());
-			rs.setMessage("Theatre Deleted Successfully.");
-			rs.setData(null);
-			
-			return new ResponseEntity<ResponseStructure<Theatre>>(rs,HttpStatus.FOUND);
-		}
+	public ResponseEntity<ResponseStructure<Theatre>> deleteTheatre(long id) {
+
+	    Theatre theatre = theatrerepository.findById(id).orElseThrow(() -> new TheatreNotFoundException());
+
+	    theatrerepository.delete(theatre);
+
+	    ResponseStructure<Theatre> rs = new ResponseStructure<>();
+
+	    rs.setStatuscode(HttpStatus.OK.value());
+	    rs.setMessage("Theatre Deleted Successfully");
+	    rs.setData(null);
+
+	    return new ResponseEntity<>(rs, HttpStatus.OK);
+	}
 		
 // 		================== Find List of Theatres =======================
 		
@@ -125,7 +134,7 @@ public class TheatreService {
 		
 //		============== Find All Available Seats ==================
 		
-		public ResponseStructure<List<Seats>>  allAvailableSeats(long id) {
+		public ResponseStructure<List<Seats>>  allAllSeats(long id) {
 			
 			Show show = showrepository.findById(id).orElseThrow(() -> new ShowNotFoundException());
 			List<Seats> seats = show.getSeats();
@@ -139,40 +148,45 @@ public class TheatreService {
 
 // 		-------------------- Update Movie ---------------------
 		
+		@Transactional
 		public ResponseEntity<ResponseStructure<Movie>> updateMovie(UpdateMovieDto movie) {
-			
-			Movie updateMovie = movierepository.findByTitle(movie.getTitle()).orElseThrow(() -> new MovieNotFoundException());
-			
-			updateMovie.setTitle(movie.getNewTitle());
-			updateMovie.setLanguage(movie.getLanguage());
-			updateMovie.setDuration(movie.getDuration());
-			updateMovie.setCost(movie.getCost());
-			updateMovie.setDescription(movie.getDescription());
-			
-			ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
-			rs.setStatuscode(HttpStatus.ACCEPTED.value());
-			rs.setMessage("Movie Updated Successfully..");
-			rs.setData(updateMovie);
-			movierepository.save(updateMovie);
-			
-			return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.ACCEPTED);
+
+		    Movie existingMovie = movierepository.findByTitle(movie.getTitle()).orElseThrow(() -> new MovieNotFoundException());
+
+		    existingMovie.setTitle(movie.getNewTitle());
+		    existingMovie.setLanguage(movie.getLanguage());
+		    existingMovie.setDuration(movie.getDuration());
+		    existingMovie.setCost(movie.getCost());
+		    existingMovie.setDescription(movie.getDescription());
+
+		    ResponseStructure<Movie> rs = new ResponseStructure<>();
+
+		    rs.setStatuscode(HttpStatus.OK.value());
+		    rs.setMessage("Movie Updated Successfully");
+		    rs.setData(existingMovie);
+
+		    return new ResponseEntity<>(rs, HttpStatus.OK);
 		}
 		
 //		--------------------- Update Theatre ------------------------
 		
+		@Transactional
 		public ResponseEntity<ResponseStructure<Theatre>> updateTheatre(UpdateTheatreDto theatredto) {
-			Theatre newtheatre = theatrerepository.findById(theatredto.getId()).orElseThrow();
-			newtheatre.setName(theatredto.getName());
-			newtheatre.setCity(theatredto.getCity());
-			newtheatre.setStatus(theatredto.getStatus());
-			newtheatre.setTotalscreens(theatredto.getTotalscreens());
-			
-			theatrerepository.save(newtheatre);
-			ResponseStructure<Theatre> rs = new ResponseStructure<Theatre>();
-			rs.setStatuscode(HttpStatus.ACCEPTED.value());
-			rs.setMessage("Theatre Updated Successfully..");
-			rs.setData(newtheatre);
-			return new ResponseEntity<ResponseStructure<Theatre>>(rs,HttpStatus.ACCEPTED);
+
+		    Theatre theatre = theatrerepository.findById(theatredto.getId()).orElseThrow(() -> new TheatreNotFoundException());
+
+		    theatre.setName(theatredto.getName());
+		    theatre.setCity(theatredto.getCity());
+		    theatre.setStatus(theatredto.getStatus());
+		    theatre.setTotalscreens(theatredto.getTotalscreens());
+
+		    ResponseStructure<Theatre> rs = new ResponseStructure<>();
+
+		    rs.setStatuscode(HttpStatus.OK.value());
+		    rs.setMessage("Theatre Updated Successfully");
+		    rs.setData(theatre);
+
+		    return new ResponseEntity<>(rs, HttpStatus.OK);
 		}
 		
 //		----------------------- Delete Show -------------------------
@@ -207,12 +221,14 @@ public class TheatreService {
 		
 		// Find All shows by date
 		public List<Show> findShows(String date) {
-			List<Show> shows =  showrepository.findByDate(date);
-			List<Show> result = new ArrayList();
-			for(Show show:shows) {
-				result.add(show);
-			}
-			return result;
+
+		    List<Show> shows = showrepository.findByDate(date);
+
+		    if (shows.isEmpty()) {
+		        throw new ShowNotFoundException();
+		    }
+
+		    return shows;
 		}
 
 //		----------------- Get Booked Seats -----------------
@@ -238,13 +254,17 @@ public class TheatreService {
 		
 		// Find Seats With Status
 		public ResponseStructure<List<Seats>> getSeatsWithStatus(long showId) {
-			Show show = showrepository.findById(showId).orElseThrow(() -> new ShowNotFoundException());
-			List<Seats> seatsStatus = show.getSeats();
-			
-			ResponseStructure<List<Seats>> rs = new ResponseStructure<List<Seats>>();
-			rs.setStatuscode(HttpStatus.FOUND.value());
-			rs.setMessage("All avialable seats with status..");
-			rs.setData(seatsStatus);
-			return rs;
+
+		    Show show = showrepository.findById(showId).orElseThrow(() -> new ShowNotFoundException());
+
+		    List<Seats> seats = show.getSeats();
+
+		    ResponseStructure<List<Seats>> rs = new ResponseStructure<>();
+
+		    rs.setStatuscode(HttpStatus.OK.value());
+		    rs.setMessage("Seats with Status Fetched Successfully");
+		    rs.setData(seats);
+
+		    return rs;
 		}
 }

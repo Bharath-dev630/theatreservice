@@ -16,13 +16,14 @@ import com.bookmyshow.theatreservice.entity.Seats;
 import com.bookmyshow.theatreservice.entity.Show;
 import com.bookmyshow.theatreservice.entity.Theatre;
 import com.bookmyshow.theatreservice.exception.MovieNotFoundException;
-import com.bookmyshow.theatreservice.exception.ShowAlreadyExistException;
 import com.bookmyshow.theatreservice.exception.ShowAlreadyExistsException;
 import com.bookmyshow.theatreservice.exception.ShowNotFoundException;
 import com.bookmyshow.theatreservice.exception.TheatreNotFoundException;
 import com.bookmyshow.theatreservice.repository.MovieRepository;
 import com.bookmyshow.theatreservice.repository.ShowRepository;
 import com.bookmyshow.theatreservice.repository.TheatreRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class ShowService {
@@ -133,47 +134,55 @@ public class ShowService {
 	
 //	================= Find All Playing Shows ==================
 	
-	public List<Show> findAllPlayingShows(long theatreid) {
-		Theatre foundtheatre = theatrerepository.findById(theatreid).orElseThrow(() -> new TheatreNotFoundException());
-		List<Show> shows = foundtheatre.getShows();
-		
-		return shows;
+	public List<Show> findAllShows(long theatreid) {
+
+	    Theatre theatre = theatrerepository.findById(theatreid).orElseThrow(() -> new TheatreNotFoundException());
+
+	    return theatre.getShows();
 	}
+	
 //	================ Find Show with Show Id ===================		
 	
 	public ResponseEntity<ResponseStructure<Show>> findShow(long id) {
-		Show show = showrepository.findById(id).orElseThrow(() -> new ShowNotFoundException());
-		ResponseStructure<Show> rs = new ResponseStructure<Show>();
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("Show Found");
-		rs.setData(show);
-		
-		return new ResponseEntity<ResponseStructure<Show>>(rs,HttpStatus.FOUND);
+
+	    Show show = showrepository.findById(id).orElseThrow(() -> new ShowNotFoundException());
+	    ResponseStructure<Show> rs = new ResponseStructure<>();
+	    rs.setStatuscode(HttpStatus.OK.value());
+	    rs.setMessage("Show Found Successfully");
+	    rs.setData(show);
+
+	    return new ResponseEntity<>(rs, HttpStatus.OK);
 	}
 //	================= Update Show ================
 	
-	public ResponseEntity<ResponseStructure<Show>> updateShow(UpdateShowDto updateshowdto) {
+	@Transactional
+	public ResponseEntity<ResponseStructure<Show>> updateShow(UpdateShowDto dto) {
 
-	    Show show = showrepository.findById(updateshowdto.getId()).orElseThrow(() -> new ShowNotFoundException());
+	    Show show = showrepository.findById(dto.getId()).orElseThrow(() -> new ShowNotFoundException());
 
-	    boolean exist = showrepository.existsByDateAndTimeAndScreennumberAndIdNot(updateshowdto.getDate(),updateshowdto.getTime(),updateshowdto.getScreennumber(),updateshowdto.getId());
+	    boolean exists = showrepository.existsByDateAndTimeAndScreennumberAndTheatre_IdAndIdNot(dto.getDate(),dto.getTime(),
+	            dto.getScreennumber(),show.getTheatre().getId(),dto.getId());
 
-	    if (exist) {
-	        throw new ShowAlreadyExistException();
+	    if (exists) {
+	        throw new ShowAlreadyExistsException();
 	    }
 
-	    show.setTime(updateshowdto.getTime());
-	    show.setDate(updateshowdto.getDate());
-	    show.setScreennumber(updateshowdto.getScreennumber());
+	    if (show.getSeats().stream().anyMatch(seat -> "BOOKED".equals(seat.getStatus()))) {
 
-	    showrepository.save(show);
+	        throw new IllegalStateException("Cannot update a show with booked seats");
+	    }
+
+	    show.setDate(dto.getDate());
+	    show.setTime(dto.getTime());
+	    show.setScreennumber(dto.getScreennumber());
 
 	    ResponseStructure<Show> rs = new ResponseStructure<>();
-	    rs.setStatuscode(HttpStatus.ACCEPTED.value());
+
+	    rs.setStatuscode(HttpStatus.OK.value());
 	    rs.setMessage("Show Updated Successfully");
 	    rs.setData(show);
 
-	    return new ResponseEntity<>(rs, HttpStatus.ACCEPTED);
+	    return new ResponseEntity<>(rs, HttpStatus.OK);
 	}
 }
 

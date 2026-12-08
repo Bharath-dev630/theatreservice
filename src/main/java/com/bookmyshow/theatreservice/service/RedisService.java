@@ -17,10 +17,9 @@ public class RedisService {
 
 	@Autowired
     private StringRedisTemplate redisTemplate;
+	
 	@Autowired
     private ObjectMapper objectMapper;
-
-    
 
     // Generate Redis key
     public String getSeatKey(long showId, String seatNumber) {

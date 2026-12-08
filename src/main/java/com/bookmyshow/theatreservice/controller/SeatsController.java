@@ -42,7 +42,7 @@ public class SeatsController {
     }
 
     @PostMapping("payment/confirm")
-    public ResponseEntity<BookingConfirmationResponseDto> confirmBooking(@Valid @RequestBody PaymentConfirmDto request) {
+    public ResponseEntity<BookingConfirmationResponseDto> confirmBooking( @RequestBody PaymentConfirmDto request) {
 
         return ResponseEntity.ok(seatsService.confirmBooking(request));
     }

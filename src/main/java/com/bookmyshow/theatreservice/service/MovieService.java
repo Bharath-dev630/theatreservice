@@ -27,10 +27,10 @@ public class MovieService {
 		Optional<Movie> optmovie =  movierepository.findByTitle(moviedto.getTitle());
 		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
 		if(optmovie.isPresent()) {
-			rs.setStatuscode(HttpStatus.FOUND.value());
+			rs.setStatuscode(HttpStatus.CONFLICT.value());
 			rs.setMessage("Movie Already Present");
 			rs.setData(null);
-			return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
+			return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.CONFLICT);
 		}
 		Movie newmovie = new Movie();
 		newmovie.setTitle(moviedto.getTitle());
@@ -48,69 +48,92 @@ public class MovieService {
 		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.CREATED);
 	}
 	
-//	============== Fetch movie with Id ===============
+	 // =============== Find Movie With ID ===============
+
+    public ResponseEntity<ResponseStructure<Movie>> findmoviewithid(long id) {
+
+        Movie foundmovie = movierepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
+
+        ResponseStructure<Movie> rs = new ResponseStructure<>();
+
+        rs.setStatuscode(HttpStatus.OK.value());
+        rs.setMessage("Movie Found");
+        rs.setData(foundmovie);
+
+        return new ResponseEntity<>(rs, HttpStatus.OK);
+    }	
 	
-	public Object findmoviewithid(long id) {
-		Movie foundmovie = movierepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
-		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("Movie Found");
-		rs.setData(foundmovie);
-		
-		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
-	}		
-	public Object findmovie(String title) {
-		Movie foundmovie = movierepository.findByTitle(title).orElseThrow(() -> new MovieNotFoundException());
-		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("Movie Found");
-		rs.setData(foundmovie);
-		
-		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
-	}
+	// =============== Find Movie By Title ===============
+
+    public ResponseEntity<ResponseStructure<Movie>> findmovie(String title) {
+
+        Movie foundmovie = movierepository.findByTitleIgnoreCase(title).orElseThrow(() -> new MovieNotFoundException());
+
+        ResponseStructure<Movie> rs = new ResponseStructure<>();
+
+        rs.setStatuscode(HttpStatus.OK.value());
+        rs.setMessage("Movie Found");
+        rs.setData(foundmovie);
+
+        return new ResponseEntity<>(rs, HttpStatus.OK);
+    }
 	
-//	============= Delete Movie with Id ============
+	// =============== Delete Movie By ID ===============
+
+    public ResponseEntity<ResponseStructure<Movie>> deletemovie(long id) {
+
+        Movie foundmovie = movierepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
+
+        if (foundmovie.getShows() != null && !foundmovie.getShows().isEmpty()) {
+
+            throw new RuntimeException("Cannot delete movie because shows are available");
+        }
+
+        movierepository.delete(foundmovie);
+
+        ResponseStructure<Movie> rs = new ResponseStructure<>();
+
+        rs.setStatuscode(HttpStatus.OK.value());
+        rs.setMessage("Movie Deleted Successfully");
+        rs.setData(null);
+
+        return new ResponseEntity<>(rs, HttpStatus.OK);
+    }
 	
-	public ResponseEntity<ResponseStructure<Movie>> deletemovie(long id) {
-		Movie foundmovie = movierepository.findById(id).orElseThrow(() -> new MovieNotFoundException());
-		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
-		movierepository.delete(foundmovie);
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("Movie Deleted Successfully.");
-		rs.setData(null);
-		
-		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
-	}
-	public ResponseEntity<ResponseStructure<Movie>> deletemovie(String title) {
-		Movie foundmovie = movierepository.findByTitle(title).orElseThrow(() -> new MovieNotFoundException());
-		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
-		movierepository.delete(foundmovie);
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("Movie Deleted Successfully.");
-		rs.setData(null);
-		
-		return new ResponseEntity<ResponseStructure<Movie>>(rs,HttpStatus.FOUND);
-	}
+	// =============== Delete Movie By Title ===============
+
+    public ResponseEntity<ResponseStructure<Movie>> deletemovie(String title) {
+
+        Movie foundmovie = movierepository.findByTitleIgnoreCase(title).orElseThrow(() -> new MovieNotFoundException());
+
+        if (foundmovie.getShows() != null &&!foundmovie.getShows().isEmpty()) {
+
+            throw new RuntimeException("Cannot delete movie because shows are available");
+        }
+
+        movierepository.delete(foundmovie);
+
+        ResponseStructure<Movie> rs = new ResponseStructure<>();
+
+        rs.setStatuscode(HttpStatus.OK.value());
+        rs.setMessage("Movie Deleted Successfully");
+        rs.setData(null);
+
+        return new ResponseEntity<>(rs, HttpStatus.OK);
+    }
 	
-//	=============== Fetch all available movies ===============	
-	
-	public List<Movie> allmovies() {
-		List<Movie> movies = movierepository.findAll();
-		ResponseStructure<Movie> rs = new ResponseStructure<Movie>();
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("All Movies Retrieved Successfully 👍");
-		
-		return movies;
-	}
-	
-//	================ Fetch movie by Id ==================
-	
-//		public Movie findmovieByTitle(String title) {
-//			Movie movie = movierepository.findByTitleEqualsIgnoreCase(title).orElseThrow(() -> new MovieNotFoundException());		
-//			return movie;
-//		}
-//
-//		public List<Movie> upcomingMovies() {
-//		    return showrepository.findUpcomingMovies(LocalDate.now());
-//		}
+	 // =============== Fetch All Movies ===============
+
+    public ResponseEntity<ResponseStructure<List<Movie>>> allmovies() {
+
+        List<Movie> movies = movierepository.findAll();
+
+        ResponseStructure<List<Movie>> rs = new ResponseStructure<>();
+
+        rs.setStatuscode(HttpStatus.OK.value());
+        rs.setMessage("All Movies Retrieved Successfully");
+        rs.setData(movies);
+
+        return new ResponseEntity<>(rs, HttpStatus.OK);
+    }
 }

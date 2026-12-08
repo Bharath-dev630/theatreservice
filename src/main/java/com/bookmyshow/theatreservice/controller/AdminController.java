@@ -65,7 +65,7 @@ public class AdminController {
 	}
 	
 	@GetMapping("/movie/allmovies")
-	public List<Movie> allmovies() {
+	public ResponseEntity<ResponseStructure<List<Movie>>> allmovies() {
 		
 		return movieservice.allmovies();
 	}
@@ -79,7 +79,7 @@ public class AdminController {
 	@GetMapping("/theatre/findAllPlayingShows")
 	public List<Show> findAllPlayingShows(@RequestParam long theatreid) {
 		
-		return showservice.findAllPlayingShows(theatreid);
+		return showservice.findAllShows(theatreid);
 	}
 	
 	@GetMapping("/theatre/findShow")

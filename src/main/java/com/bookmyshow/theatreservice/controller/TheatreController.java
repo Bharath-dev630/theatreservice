@@ -66,9 +66,9 @@ public class TheatreController {
 	}
 	
 	@GetMapping("/allAvailableSeats")
-	public ResponseStructure<List<Seats>> allAvailableSeats(@RequestParam long showId) {
+	public ResponseStructure<List<Seats>> allAllSeats(@RequestParam long showId) {
 		
-		return theatreservice.allAvailableSeats(showId);
+		return theatreservice.allAllSeats(showId);
 	}
 	
 	@PutMapping("/update/movie")
